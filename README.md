@@ -2,7 +2,7 @@
 
 <h1>Paper Figure to FigCraft</h1>
 
-### Rebuild CS research figures (NanoBanana / screenshots / papers) as native, offline-editable FigCraft artwork on macOS.
+### Rebuild AI-generated drafts (NanoBanana) and paper screenshots into native, offline-editable FigCraft vector figures on macOS.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-236d4c?style=flat-square)](LICENSE)
 [![Version](https://img.shields.io/badge/version-0.3.0--figcraft.1-236d4c?style=flat-square)](CHANGELOG.md)
@@ -13,7 +13,7 @@
 
 **English** · [简体中文](README.zh-CN.md)
 
-[Quick Start](#-quick-start) • [How it works](#-how-it-works) • [Examples](#-examples) • [Demo](#-demo) • [Updates](#recent-updates) • [FAQ](#-faq)
+[Why FigCraft](#-why-figcraft) • [Quick Start](#-quick-start) • [How It Works](#-how-it-works) • [Live MCP](#-optional-live-figcraft-mcp) • [Examples](#-examples) • [FAQ](#-faq)
 
 <br>
 
@@ -25,169 +25,147 @@
 
 <br>
 
-**Paper Figure to FigCraft** is a macOS- and [FigCraft](https://github.com/storytold/figcraft)-adapted fork of [`sidiangongyuan/paper-figure-to-figma`](https://github.com/sidiangongyuan/paper-figure-to-figma). It is an agent skill that rebuilds AI-generated or paper research figures (such as NanoBanana drafts or paper screenshots) into **native, offline-editable `.figcraft` files** — with zero cloud account, zero Figma OAuth, and zero 50k-character MCP payload limits. Legacy Figma MCP and Windows PowerPoint routes remain available on request.
+**Paper Figure to FigCraft** is an agent skill (forked from [`sidiangongyuan/paper-figure-to-figma`](https://github.com/sidiangongyuan/paper-figure-to-figma)) adapted for [**FigCraft**](https://github.com/storytold/figcraft) — the open-source, offline-first Rust design tool — with first-class **macOS** support.
 
-Provide a screenshot, or add a paper link, PDF or original asset source. The assistant retrieves accessible matching originals when available, builds the `.figcraft` file atomically via `figcraft-cli`, inspects the real FigCraft 2x PNG preview at whole-figure and detail scales, and corrects differences before delivering `.figcraft` (plus optional vector PDF/SVG/`.fig` exports).
+Give your AI assistant a research figure image (such as a NanoBanana concept draft or a paper screenshot) and optional paper source. It reconstructs every label, container, gradient, Bézier arrow, and vector icon as a **native, editable `.figcraft` document**, renders a real 2× FigCraft preview, inspects whole-figure and detail quality, fixes discrepancies, and exports publication-ready **vector PDF / SVG** (for LaTeX `\includegraphics`) or **`.fig`**.
 
-## Recent updates
+## 🦀 Why FigCraft?
 
-**0.3.0-figcraft.1 · December 22, 2026** — [Full changelog](CHANGELOG.md)
-
-- **Native FigCraft backend (`tools/figcraft_import.py`):** builds `.figcraft` files directly through `figcraft-cli run` in one atomic undo step — native frames, panels, rectangles, solid/linear gradients with stop opacities, dashed strokes, native editable text (`Times New Roman` / `Comic Sans MS`), approved RGB images (`image.place`), and editable inline SVG vector layers (`file.import` + `node.reparent`).
-- **macOS first-class support:** auto-discovers `/Applications/FigCraft.app/Contents/MacOS/figcraft-cli`, works on macOS system Python 3.9+, supports `--check-env`, `--strict-fonts`, `--render` (2x PNG), `--export-pdf` (LaTeX-ready vector PDF), `--export-svg`, `--export-fig`, and `--open` (`open -a FigCraft`).
-- **Atomic in-place revisions & strict raster audit:** `--in existing.figcraft --in-place` supports full or `--panel`/`--node-range` partial updates while preserving unrelated layers and staging writes until the post-build raster audit passes.
-- **Multi-assistant installer:** `python3 tools/install_skill.py --target codex|claude|agents|gemini` (or `--dest`).
-- **Optional live FigCraft MCP (`prompts/06-figcraft.md`):** works headless via CLI by default, or live inside an open FigCraft window over MCP.
-
-To upgrade an existing installation, run from your repository folder:
-
-```bash
-git pull --ff-only
-python3 tools/install_skill.py --update
-```
-
-The previous installation is backed up automatically. ZIP users can download the updated repository and run the same installer with `--update`.
+| Capability | Cloud Figma MCP | **FigCraft (this skill)** |
+| --- | --- | --- |
+| Account & Cloud Upload | Cloud account + OAuth required | **100% offline local `.figcraft` files** (safe for unpublished/under-review papers) |
+| Payload Size Limit | 50,000-character MCP bundle cap | **Unlimited** via atomic `figcraft-cli run` |
+| macOS Native Support | Browser / Electron + MCP auth | **Auto-discovers `/Applications/FigCraft.app/Contents/MacOS/figcraft-cli`** & macOS Core Text fonts |
+| LaTeX Vector Export | Manual export from canvas | **One-command `--export-pdf` (selectable vector text), `--export-svg`, `--export-fig`** |
+| Visual QA Loop | Remote screenshot/export calls | **Instant local 2× PNG render** via `figcraft-cli export --scale 2` |
+| Live GUI Editing | Cloud canvas | **Native Rust `FigCraft.app` (`--open`) + optional live `figcraft-cli mcp`** |
 
 ## ✨ Features
 
-- **Native, editable layers** — labels stay text, shapes and arrows stay vectors. Only input/output photos are kept as image layers.
-- **Details that usually get lost** — gradients, local text backings, transparency, dashed strokes, Bézier curves and stacking order.
-- **Built-in review loop** — checks the whole figure, then enlarged details and editability, and revises only the affected elements.
-- **Revise without starting over** — follow-up requests update the existing Figma frame and leave the elements you protect untouched.
-- **Paper-ready typography** — Times New Roman body text and a clear size hierarchy by default; override any of it.
-- **No extra API key** — runs inside your assistant with the selected drawing tools. No VLM API key or original generation prompt needed.
-- **Figma or PowerPoint** — editable Figma artwork by default, or a native `.pptx` on request. SVG/PDF exports remain optional.
-- **Two reconstruction routes** — source-assisted recovery with version and content checks, or a complete reconstruction from the supplied screenshot.
-- **Appearance-aware artwork** — preserve silhouette, color and recognizable parts through matching SVGs, geometric reconstruction or cleaned local tracing.
+- **Native editable `.figcraft` layers** — labels stay real text (`Times New Roman` by default), boxes/arrows/icons stay pure vectors, gradients stay real linear gradients (with stop opacities), and only approved input/output photos may be image layers (`image.place`).
+- **Atomic builds & strict raster audit** — `tools/figcraft_import.py` executes the entire build as one atomic undo step, checks `missingFonts`, and audits the full layer subtree to reject unexpected bitmaps before writing the output file.
+- **Safe in-place & partial revisions** — update an existing `.figcraft` file (`--in figure.figcraft --in-place`) across the whole figure or a single panel (`--panel a`), staging writes atomically while preserving unrelated manual layers.
+- **Built-in whole-figure & detail QA loop** — compares actual FigCraft 2× PNG renders against the reference image, fixing content and connection errors first, then typography/readability, then visual details.
+- **macOS zero-friction setup** — auto-locates `figcraft-cli` inside `FigCraft.app`, works with macOS system Python 3.9+, verifies `Times New Roman` and `Comic Sans MS` via `--check-env`, and opens results directly via `--open` (`open -a FigCraft`).
+- **No extra API key or generation prompt** — runs inside your existing coding/agent assistant (Codex, Claude Code, Antigravity / T3 Code, etc.).
+- **Source-assisted & screenshot routes** — recovers matching originals from a supplied paper/PDF/repo when available, or reconstructs cleanly from a screenshot alone.
+- **Optional legacy destinations retained** — still bundles optional Figma cloud MCP (`tools/bundle_figma.py`) and Windows PowerPoint (`tools/ppt_native.py`) routes if explicitly requested.
 
 ## 🚀 Quick Start
 
-**Requirements (macOS)**
+### 1. Prerequisites (macOS / Linux / Windows)
 
-- [FigCraft](https://github.com/storytold/figcraft) installed locally (`brew install --cask figcraft` on macOS). `figcraft_import.py` automatically finds `/Applications/FigCraft.app/Contents/MacOS/figcraft-cli`.
-- An AI assistant that can view images, load local skills, and run Python scripts (Codex, Claude Code, Antigravity / T3 Code, etc.).
-- Python 3.9+ (macOS system `python3` works out of the box). Pillow, VTracer, and PyMuPDF are optional task-specific dependencies.
-- *(Optional)* Figma cloud MCP connection (if explicitly targeting Figma) or Windows + PowerPoint + `pywin32` (if explicitly targeting `.pptx`).
+- [**FigCraft**](https://github.com/storytold/figcraft) installed locally. On macOS (Apple Silicon & Intel):
+  ```bash
+  brew install --cask figcraft
+  ```
+  (Linux/Windows builds are available on [FigCraft Releases](https://github.com/storytold/figcraft/releases/latest).)
+- **Python 3.9+** (macOS system `python3` works out of the box). Optional dependencies: `Pillow` (crop preparation), `Pillow + vtracer` (organic contour tracing), `Pillow + PyMuPDF` (PDF bitmap extraction).
+- An AI assistant that can view images, load skills, and run Python scripts.
 
-**1. Install FigCraft and the skill**
+### 2. Clone, check environment & install the skill
 
 ```bash
-brew install --cask figcraft
 git clone https://github.com/buptweixin/paper-figure-to-figcraft.git
 cd paper-figure-to-figcraft
+
+# Verify figcraft-cli discovery (inside FigCraft.app on macOS) and fonts
 python3 tools/figcraft_import.py --check-env
-python3 tools/install_skill.py            # Codex (~/.codex/skills/paper-figure-to-figcraft)
-# Or for Claude Code / Agents / Gemini:
-# python3 tools/install_skill.py --target claude
-# python3 tools/install_skill.py --target agents
-# python3 tools/install_skill.py --target gemini
+
+# Install for your assistant (global or project-level)
+python3 tools/install_skill.py                  # Codex (~/.codex/skills/paper-figure-to-figcraft)
+python3 tools/install_skill.py --target claude  # Claude Code (~/.claude/skills/...)
+python3 tools/install_skill.py --target agents  # Agents (~/.agents/skills/...)
+python3 tools/install_skill.py --target gemini  # Gemini (~/.gemini/config/skills/...)
+# Or install as a project-level skill inside a specific paper repository:
+python3 tools/install_skill.py --dest /path/to/your-paper/.agents/skills/paper-figure-to-figcraft
 ```
 
-Use `--update` to upgrade an existing install, or `--dest <skills-dir>/paper-figure-to-figcraft` for another assistant. To skip installation, open the repository in your assistant and ask it to read `.agents/skills/paper-figure-to-figcraft/SKILL.md`.
+Use `--update` to upgrade an existing installation (previous copies are backed up automatically), or `--package skill.zip` to build a portable skill archive.
 
-**2. Rebuild a figure in FigCraft**
+### 3. Reconstruct a figure with your assistant
 
-Attach the complete reference image (e.g., a NanoBanana draft or paper screenshot) and send:
+Attach a reference image (e.g. a NanoBanana draft or paper screenshot) and send:
 
 ```text
-Use $paper-figure-to-figcraft to reconstruct this image as an editable FigCraft (.figcraft) file,
+Use $paper-figure-to-figcraft to reconstruct this image as an editable FigCraft (.figcraft) file.
+Keep all text, boxes, arrows, gradients, and icons natively editable,
 review the actual FigCraft 2x preview at whole-figure and detail scales,
 then deliver the .figcraft file, preview PNG, and vector PDF for LaTeX.
-Source (optional): <paper link, PDF or original asset location>
+Source (optional): <paper link, PDF, or original asset location>
 ```
 
-You can also test the CLI pipeline directly on an included example:
+### 4. Test the local FigCraft CLI pipeline directly
+
+Run directly on any bundled scene (verified on macOS with `figcraft-cli 0.21.0`):
 
 ```bash
 python3 tools/figcraft_import.py examples/planwam/planwam.scene.json \
   local-outputs/planwam.figcraft \
   --render local-outputs/planwam.png --scale 2 \
-  --export-pdf local-outputs/planwam.pdf --strict-fonts --open
+  --export-svg local-outputs/planwam.svg \
+  --export-pdf local-outputs/planwam.pdf \
+  --strict-fonts --open
 ```
 
-Full installation, macOS, and FigCraft MCP guide: [docs/CODEX_QUICKSTART.md](docs/CODEX_QUICKSTART.md) · [prompts/06-figcraft.md](prompts/06-figcraft.md)
+To revise an existing `.figcraft` file in place (full or single panel):
 
-## 🔄 How it works
+```bash
+python3 tools/figcraft_import.py revised.scene.json \
+  --in local-outputs/planwam.figcraft --in-place \
+  --panel d --render local-outputs/planwam-v2.png --scale 2
+```
+
+Full installation & macOS guide: [docs/CODEX_QUICKSTART.md](docs/CODEX_QUICKSTART.md) · FigCraft workflow details: [prompts/06-figcraft.md](prompts/06-figcraft.md)
+
+## 🔄 How It Works
 
 ```mermaid
 flowchart LR
-    A[Figure + optional source] --> B{Matching source available?}
-    B -->|Yes| C[Retrieve and inspect original assets]
-    B -->|No| D[Inspect screenshot features]
-    C --> E[Rebuild text, geometry and local contours]
+    A[NanoBanana / Paper Figure + optional source] --> B{Matching source available?}
+    B -->|Yes| C[Retrieve & verify original assets]
+    B -->|No| D[Inspect screenshot structure & details]
+    C --> E[Author version-1 .scene.json]
     D --> E
-    E --> T{Output destination}
-    T --> F[Editable Figma artwork]
-    T --> P[Native PowerPoint objects]
-    F --> G[Compare whole figure and details]
-    P --> G
-    G -->|Correct differences| E
-    G --> H[Deliver Figma frame or PPTX]
+    E --> F[figcraft_import.py -> figcraft-cli run]
+    F --> G[Atomic .figcraft + Raster/Font Audit + 2x PNG Preview]
+    G --> H[Whole-Figure & Detail Visual Review]
+    H -->|Fix content, layout & style| E
+    H --> I[Deliver .figcraft + Vector PDF / SVG / .fig]
 ```
 
-**Source-assisted reconstruction:** retrieve accessible assets from a supplied paper, PDF or project source; verify they match the reference, then extract and reconstruct the relevant objects. An extracted bitmap still needs vector reconstruction.
+1. **Inspect & author scene JSON** ([prompts/01-reconstruct.md](prompts/01-reconstruct.md)): captures canvas size, panels, native text (`Times New Roman`, editor size ≥16), linear gradients, translucent text backplates, Bézier curves, vector icons ([prompts/03-vector-assets.md](prompts/03-vector-assets.md)), and optional approved RGB crops ([prompts/04-source-routing.md](prompts/04-source-routing.md)).
+2. **Build & audit natively in FigCraft** ([prompts/06-figcraft.md](prompts/06-figcraft.md)): `tools/figcraft_import.py` translates the validated scene into an atomic `figcraft-cli run` script, verifies zero missing fonts and zero unexpected bitmaps, and exports a 2× native PNG preview.
+3. **Visual QA & targeted revision** ([prompts/02-review.md](prompts/02-review.md)): inspects the actual FigCraft render at whole-figure and enlarged detail scales, fixes discrepancies in place, and exports LaTeX-ready vector PDF/SVG on request.
 
-**Screenshot reconstruction:** preserve visible shapes, colors and component relationships. Rebuild regular parts geometrically, trace irregular contours where useful, and repair noisy results. The method covers the whole figure.
+## 🔌 Optional: Live FigCraft MCP
 
-Source information is optional. A title-only lookup is normally limited to about 90 seconds; inaccessible or unmatched sources fall back to the supplied image. Both routes review actual Figma or PowerPoint results at whole-figure and enlarged-detail scales. Content and connection errors are fixed first, then readability, then appearance. [Workflow details](prompts/04-source-routing.md)
+Local CLI builds require zero MCP configuration. If you also want your assistant to inspect or tweak layers live inside an open `FigCraft.app` window on macOS:
 
-<details>
-<summary><b>What the review checks</b></summary>
+1. Enable **FigCraft ▸ Preferences ▸ Integrations ▸ AI agents**.
+2. Register FigCraft's built-in MCP server in your assistant:
+   ```bash
+   /Applications/FigCraft.app/Contents/MacOS/figcraft-cli mcp \
+     --automation-read-root /path/to/your/workspace \
+     --automation-write-root /path/to/your/workspace
+   ```
+   (Add `--headless` to run MCP without opening a GUI window.)
+3. You can also emit raw FigCraft command scripts for MCP `batch` without invoking the CLI:
+   ```bash
+   python3 tools/figcraft_import.py examples/minimal.scene.json \
+     --emit-script-only --script-out local-outputs/commands.json
+   ```
 
-<br>
+## 🎨 Bundled Examples & Offline Demo
 
-| Review | What to check | Result |
-| --- | --- | --- |
-| Whole figure | Missing content, panel arrangement, relative sizes, grouping and cross-panel arrow endpoints | Structural differences located |
-| Enlarged details | Text accuracy and fit, spacing, curves, gradients, backings, repeated elements and layer order | Region, observed difference and correction |
-| Editability | Editable text, independent vector elements, useful groups and protected content | Result can be revised without disturbing protected elements |
+All upstream example scenes work directly with `tools/figcraft_import.py` to generate native `.figcraft` files, 2× PNG renders, and vector PDFs locally:
 
-Full instructions: [prompts/02-review.md](prompts/02-review.md)
-
-</details>
-
-## 🎨 Examples
-
-### PowerPoint
-
-Text stays editable. Modules, arrows and curves are native shapes; complex illustrations remain independent SVG objects. The screenshots below show real PowerPoint objects selected on the slide.
-
-![Native PowerPoint figures with editable objects selected](assets/powerpoint-showcase.png)
-
-| Aurora | P-GenRM |
-| --- | --- |
-| [**Download PPTX**](examples/aurora/Aurora.pptx) · [Case study](examples/aurora/README.md#powerpoint) | [**Download PPTX**](examples/pgenrm/P-GenRM.pptx) · [Case study](examples/pgenrm/README.md) |
-| 83 text boxes · 64 native shapes · 27 SVG objects | 69 text boxes · 122 native shapes · 13 SVG objects |
-| [Clean PowerPoint preview](examples/aurora/powerpoint.png) · [Selected objects](examples/aurora/powerpoint-selected.png) | [Clean PowerPoint preview](examples/pgenrm/powerpoint.png) · [Selected objects](examples/pgenrm/powerpoint-selected.png) |
-
-<details>
-<summary><b>Compare the references and native PowerPoint results</b></summary>
-
-![Aurora reference and PowerPoint result](assets/aurora-powerpoint.png)
-
-![P-GenRM reference and PowerPoint result](assets/pgenrm-powerpoint.png)
-
-</details>
-
-PPT generation and verification currently require Windows with desktop PowerPoint. Paper sources and reconstruction conditions are documented beside each example. [PowerPoint setup](docs/CODEX_QUICKSTART.md#powerpoint)
-
-
-### AgentThink
-
-Rebuild the text, modules, illustrations and connections in a screenshot as editable layers. A matching paper or original asset source can provide additional detail.
-
-![Reference and screenshot reconstruction details](assets/agentthink-v2-focus.png)
-
-<details>
-<summary><b>Compare details from both reconstruction routes</b></summary>
-
-![Reference, screenshot reconstruction and source-assisted details](assets/agentthink-reconstruction-details.png)
-
-The comparison covers training illustrations, maps and vehicles, frozen/trainable symbols, evaluation icons and character contours.
-
-</details>
-
-[Example files and attribution](examples/agentthink/README.md) · [Version history comparison](examples/agentthink-v2/README.md)
+| Example | Scene File | Highlights | Try in FigCraft |
+| --- | --- | --- | --- |
+| **PlanWAM** | [planwam.scene.json](examples/planwam/planwam.scene.json) | 4 panels · 43 text layers · 334 vector objects · 8 gradients · RGB video stacks | `python3 tools/figcraft_import.py examples/planwam/planwam.scene.json local-outputs/planwam.figcraft --render local-outputs/planwam.png --open` |
+| **AgentThink** | [agentthink.scene.json](examples/agentthink/agentthink.scene.json) | Multi-stage training/inference diagram · curved branches · vector icons | `python3 tools/figcraft_import.py examples/agentthink/agentthink.scene.json local-outputs/agentthink.figcraft --render local-outputs/agentthink.png --open` |
+| **P-GenRM** | [pgenrm.scene.json](examples/pgenrm/pgenrm.scene.json) | Complex flowchart with rotated annotations & native shapes | `python3 tools/figcraft_import.py examples/pgenrm/pgenrm.scene.json local-outputs/pgenrm.figcraft --render local-outputs/pgenrm.png --open` |
+| **Minimal** | [minimal.scene.json](examples/minimal.scene.json) | 5-node starter scene for smoke testing | `python3 tools/figcraft_import.py examples/minimal.scene.json local-outputs/minimal.figcraft --render local-outputs/minimal.png` |
 
 <table>
   <tr>
@@ -199,142 +177,71 @@ The comparison covers training illustrations, maps and vehicles, frozen/trainabl
     <td><a href="examples/planwam/README.md"><img src="assets/planwam-comparison.png" alt="PlanWAM reference and reconstruction"></a></td>
   </tr>
   <tr>
-    <td>Data generation, two-stage training, inference and evaluation pipeline.<br>Editable text, illustrations and connections</td>
-    <td>Four-panel comparison of world-model planning approaches.<br><b>43</b> text layers · <b>334</b> vector objects · <b>8</b> gradients</td>
-  </tr>
-  <tr>
-    <td><a href="https://arxiv.org/abs/2505.15298">Paper</a> · <a href="examples/agentthink/reference.png">Reference</a> · <a href="examples/agentthink/reconstruction.svg">SVG</a> · <a href="examples/agentthink/agentthink.scene.json">Scene</a></td>
-    <td><a href="https://arxiv.org/abs/2610.11382">Paper</a> · <a href="examples/planwam/reference.png">Reference</a> · <a href="examples/planwam/reconstruction.svg">SVG</a> · <a href="examples/planwam/planwam.scene.json">Scene</a></td>
+    <td><a href="https://arxiv.org/abs/2505.15298">Paper</a> · <a href="examples/agentthink/README.md">Case study</a> · <a href="examples/agentthink/agentthink.scene.json">Scene</a></td>
+    <td><a href="https://arxiv.org/abs/2610.11382">Paper</a> · <a href="examples/planwam/README.md">Case study</a> · <a href="examples/planwam/planwam.scene.json">Scene</a></td>
   </tr>
 </table>
 
-<details>
-<summary><b>Detail comparisons</b></summary>
-
-<br>
-
-**AgentThink** — model blocks, curved branches and reward layers
-
-![AgentThink detail comparison](assets/agentthink-details.png)
-
-**PlanWAM** — curved connections, gradients and text backings
-
-![PlanWAM detail comparison](assets/planwam-details.png)
-
-</details>
-
-### Aurora
-
-The same time-series figure rebuilt from a screenshot and from its matching paper PDF. Compare the curved labels, series strokes, domain illustrations and modality symbols across all three images.
-
-![Aurora reference, screenshot reconstruction and source-assisted reconstruction](assets/aurora-reconstruction.png)
-
-<details>
-<summary><b>Compare Aurora details</b></summary>
-
-![Aurora enlarged detail comparisons](assets/aurora-reconstruction-details.png)
-
-</details>
-
-Source: Wu et al., *[Aurora: Towards Universal Generative Multimodal Time Series Forecasting](https://arxiv.org/abs/2509.22295)*, Figure 1, PDF page 2 (arXiv v6). Both results use editable text and vectors, with no image layers. Body text uses Times New Roman.
-
-[Case study and citation](examples/aurora/README.md) · [Screenshot result](examples/aurora/screenshot.png) · [Source-assisted result](examples/aurora/source-assisted.png)
-
-Reference figures belong to their original authors; see each example's notes for sources and approximations.
-
-## 🎮 Demo
-
-Download the repository and open **`demo/index.html`** in a browser — no install, works offline. Drag the divider to compare the reference with the reconstruction, edit text, fills and curves, then download the edited SVG.
-
-![Comparing the reference and editing the SVG in the offline demo](assets/workflow.gif)
-
-The demo uses a pre-built PlanWAM reconstruction to show the editable result; it does not run the AI reconstruction. [Demo controls](docs/SHOWCASE.md)
-
-## 🧭 Roadmap
-
-- [x] Agent skill with connected Figma drawing, review and export
-- [x] PlanWAM and AgentThink examples with editable files and visual comparisons
-- [x] ~~Aurora screenshot and source-assisted reconstructions with whole-figure and detail comparisons~~
-- [x] Prompt Builder and offline demo
-- [x] ~~Source-assisted retrieval, PDF image extraction and screenshot reconstruction~~
-- [x] ~~Complete AgentThink redraw with whole-figure and multi-region detail comparisons~~
-- [x] ~~Offline SVG catalog with colored and outline assets, provenance and licenses~~
-- [ ] Improve low-resolution character contours, small accessories and background cleanup
-- [ ] Extract reusable native vector and text objects from source PDFs
-- [ ] Check font size, line width and spacing at the final paper dimensions
-- [ ] Better selective updates that preserve manual Figma edits
-- [ ] Better mathematical notation and formula reconstruction
-- [ ] Style transfer for colors, typography and appearance while keeping content and structure
-- [x] ~~Native PowerPoint figures with automatic rendering and editability checks~~
-- [x] ~~Aurora and P-GenRM PPTX examples with selected-object screenshots~~
-- [ ] PowerPoint generation and verification on additional platforms
-- [ ] Editable import/export with draw.io and other drawing tools
-- [ ] More examples and reproducible fidelity evaluations
-- [ ] Compatibility testing across more assistants and operating systems
+**Offline browser demo:** open `demo/index.html` locally to inspect and edit the pre-built PlanWAM SVG comparison in any browser without installing anything.
 
 ## 🚧 Limitations
 
-- **Not pixel-identical.** Fidelity is judged through the whole-figure and detail review, not a universal accuracy score.
-- **Small illustrations are approximations.** Library substitutions and local tracing can differ from the reference; unreadable source text is flagged rather than guessed.
-- **Photo crops follow the reference resolution.** Use original dataset images for final layouts when available.
-- **Full reimports can overwrite manual edits** to managed layers. Duplicate hand-edited artwork before a full rebuild.
-- **Verified with Codex** using connected Figma tools, and on Windows with desktop PowerPoint. Other assistants and PPT platforms are not yet fully tested.
-- **PPT illustrations remain SVG objects.** They can be moved, resized and replaced; internal path conversion is not guaranteed.
-- **Check readability at the final paper size** once the physical dimensions are known.
+- **Not pixel-identical.** Fidelity is verified through whole-figure and enlarged-detail visual review against the reference and paper notation, not a universal pixel score.
+- **FigCraft is in early alpha.** Core frames, shapes, gradients, text, SVG import, PNG/SVG/PDF export work end-to-end; experimental `.fig` export is best-effort.
+- **Full reimports overwrite manual edits to managed nodes.** Duplicate hand-edited `.figcraft` files before a full rebuild, or use `--panel` / live FigCraft MCP for targeted updates.
+- **Check final paper-size readability** once placed in your LaTeX two-column or single-column layout (`\includegraphics[width=\textwidth]{...}`).
+- **Optional Windows PowerPoint route** (`tools/ppt_native.py`) remains Windows + desktop PowerPoint + `pywin32` only; on macOS, use FigCraft (default) and export vector PDF/SVG/PNG.
 
 ## ❓ FAQ
 
 <details>
-<summary><b>Do I need an API key or the original generation prompt?</b></summary>
+<summary><b>Do I need a Figma account, plugin, or extra VLM API key?</b></summary>
 
-No. The skill runs inside your AI assistant and works from the image alone. A paper link, PDF or original source is optional and can help recover clearer assets.
-
-</details>
-
-<details>
-<summary><b>Which AI assistants are supported?</b></summary>
-
-It is verified with Codex. Other assistants need image input, local skill and script execution, and external tool calls; install with `--dest` pointing to their skill directory.
+No. The default FigCraft workflow runs 100% locally and offline using your assistant plus `figcraft-cli` inside `FigCraft.app`. No cloud login, OAuth token, custom plugin, or extra API key is required.
 
 </details>
 
 <details>
-<summary><b>Do I need a Figma plugin?</b></summary>
+<summary><b>Which AI assistants and platforms are supported?</b></summary>
 
-No custom plugin is required. The skill uses the Figma tools connected to your assistant and needs edit access to the target Design file.
-
-</details>
-
-<details>
-<summary><b>What happens if Figma is not connected?</b></summary>
-
-The skill prepares the scene file and SVG locally, tells you which step is missing — no connection, expired authorization, read-only access or no file access — and continues writing to Figma once it is fixed.
+Verified on macOS (Apple Silicon) with `FigCraft.app` (`figcraft-cli 0.21.0`) and system Python 3.9+. Works with Codex, Claude Code, Antigravity / T3 Code, and any assistant that supports image viewing, local skills, and Python script execution. Linux and Windows are also supported whenever `figcraft-cli` is installed.
 
 </details>
 
 <details>
-<summary><b>Can I keep editing after the first version?</b></summary>
+<summary><b>How do I edit the generated figure manually after reconstruction?</b></summary>
 
-Yes. Edit directly in Figma, or send the assistant the same Figma link with your changes and list the elements that must stay unchanged.
+Open the `.figcraft` file directly in `FigCraft.app` (`open -a FigCraft figure.figcraft`) to move, recolor, or retype any layer. You can also ask your assistant to revise specific panels (`--in figure.figcraft --in-place --panel ...`) while listing protected elements that must stay unchanged.
 
 </details>
 
-## 🤝 Contributing
+<details>
+<summary><b>Can I still export to Figma or PowerPoint?</b></summary>
 
-Issues, ideas and new examples are welcome.
+Yes. You can export directly from `.figcraft` to `.fig` (experimental) via `--export-fig`, or explicitly invoke the retained legacy Figma MCP bundler (`tools/bundle_figma.py`) or Windows PowerPoint renderer (`tools/ppt_native.py`).
 
-- **Bug or unexpected result** — open an issue with the reference image (if shareable), your request and the assistant you used.
-- **New example** — include the source paper, a reference image you may redistribute, the `.scene.json` and the exported SVG.
-- **Code changes** — run the checks in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) before opening a pull request.
+</details>
+
+## 🧪 Development & Verification
+
+```bash
+python3 -m unittest discover -s tools -p "test_*.py" -v
+node --test tools/test_figma_import.cjs
+node --check demo/app.js
+node --check web/app.js
+python3 tools/build_demo.py --check
+```
+
+See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for architecture and packaging details.
 
 ## 🙏 Acknowledgements
 
-**This open-source project acknowledges and links to the [LINUX DO community](https://linux.do/).** Thank you to the community for sharing ideas and practical experience with AI and design workflows.
-
-The workflow draws on [Image To Slice](https://github.com/50kg/image-to-slice) and the [Linux.do discussion on AI and design workflows](https://linux.do/t/topic/2314994/53). Local-tracing guidance also draws on [ScanSci SVG](https://github.com/Rimagination/scansci-svg); icon sources and licenses are recorded in the [asset catalog](assets/icons/catalog.json).
+- Upstream project: [**`sidiangongyuan/paper-figure-to-figma`**](https://github.com/sidiangongyuan/paper-figure-to-figma) (MIT License) — original scene contract, visual review methodology, icon catalog, and research figure case studies.
+- Design engine: [**`storytold/figcraft`**](https://github.com/storytold/figcraft) (MIT OR Apache-2.0) — native Rust interface design tool with agent-first CLI and MCP support.
+- Upstream also acknowledges the [**LINUX DO community**](https://linux.do/), [Image To Slice](https://github.com/50kg/image-to-slice), and [ScanSci SVG](https://github.com/Rimagination/scansci-svg); bundled icon sources and licenses are recorded in [assets/icons/catalog.json](assets/icons/catalog.json).
 
 ## 📄 License & Compliance
 
-Code is released under the [MIT License](LICENSE), retaining full upstream copyright and attribution to [`sidiangongyuan/paper-figure-to-figma`](https://github.com/sidiangongyuan/paper-figure-to-figma). Reference figures, paper content and figure-derived example assets retain their original authors' rights; see the source attribution in each example. Bundled icons retain the source licenses recorded in the [asset catalog](assets/icons/catalog.json) and each provider's `LICENSE` file.
+Code is released under the [MIT License](LICENSE), retaining full upstream copyright and attribution to [`sidiangongyuan/paper-figure-to-figma`](https://github.com/sidiangongyuan/paper-figure-to-figma). Reference figures, paper content, and figure-derived example assets retain their original authors' rights; see the source attribution in each example. Bundled icons retain the source licenses recorded in the [asset catalog](assets/icons/catalog.json) and each provider's `LICENSE` file.
 
 This repository does **not** redistribute FigCraft source code or binaries; users install [FigCraft](https://github.com/storytold/figcraft) (MIT OR Apache-2.0) separately from its official releases. This is an independent community fork and is not affiliated with, sponsored by, or endorsed by FigCraft / ArtCraft (Storytold), Figma, Inc., Apple Inc., Microsoft Corporation, or Google LLC. All trademarks belong to their respective owners.
