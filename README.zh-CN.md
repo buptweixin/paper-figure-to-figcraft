@@ -1,21 +1,15 @@
 <div align="center">
 
-<a href="https://github.com/sidiangongyuan/paper-figure-to-figma">
-  <img src="assets/wordmark.svg" alt="Paper Figure to Figma" width="420">
-</a>
+<h1>Paper Figure to FigCraft</h1>
 
-### 高保真重建科研图，自由编辑每一步。
+### 将 NanoBanana 生图稿或论文截图高保真重建为 macOS 本地可编辑的 FigCraft 矢量科研图。
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-236d4c?style=flat-square)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.2.5-236d4c?style=flat-square)](CHANGELOG.md)
-[![GitHub stars](https://img.shields.io/github/stars/sidiangongyuan/paper-figure-to-figma?style=flat-square&logo=github&color=236d4c)](https://github.com/sidiangongyuan/paper-figure-to-figma/stargazers)
-[![Agent Skill](https://img.shields.io/badge/Agent%20Skill-Codex-1f2328?style=flat-square)](.agents/skills/paper-figure-to-figma/SKILL.md)
-[![Figma](https://img.shields.io/badge/Figma-native%20layers-F24E1E?style=flat-square&logo=figma&logoColor=white)](https://www.figma.com/)
-[![PowerPoint](assets/powerpoint-badge.svg)](#powerpoint)
-[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white)](docs/DEVELOPMENT.md)
-
-[![Prompt 生成](https://img.shields.io/badge/Prompt%20%E7%94%9F%E6%88%90-%E6%89%93%E5%BC%80-236d4c?style=for-the-badge)](https://sidiangongyuan.github.io/paper-figure-to-figma/)
-[![离线 Demo](https://img.shields.io/badge/%E7%A6%BB%E7%BA%BF%20Demo-%E8%AF%95%E7%94%A8-236d4c?style=for-the-badge)](#-demo)
+[![Version](https://img.shields.io/badge/version-0.3.0--figcraft.1-236d4c?style=flat-square)](CHANGELOG.md)
+[![Agent Skill](https://img.shields.io/badge/Agent%20Skill-FigCraft-1f2328?style=flat-square)](.agents/skills/paper-figure-to-figcraft/SKILL.md)
+[![FigCraft](https://img.shields.io/badge/FigCraft-%E5%BC%80%E6%BA%90%20Rust%20%C2%B7%20%E7%A6%BB%E7%BA%BF-0EA5C6?style=flat-square)](https://github.com/storytold/figcraft)
+[![macOS](https://img.shields.io/badge/macOS-Apple%20Silicon%20%26%20Intel-111111?style=flat-square)](docs/CODEX_QUICKSTART.md)
+[![Python](https://img.shields.io/badge/Python-3.9%2B-3776AB?style=flat-square&logo=python&logoColor=white)](docs/DEVELOPMENT.md)
 
 [English](README.md) · **简体中文**
 
@@ -31,24 +25,23 @@
 
 <br>
 
-**Paper Figure to Figma** 是一个 Agent Skill，把科研图片重建为可编辑的 **Figma 图或 PowerPoint 文件**。提供参考图并指定输出方式，助手会重建文字、形状和连接线，对照整图与局部的实际渲染结果，修正后交付。
-
-提供截图即可开始，也可以补充论文链接、PDF 或原始素材来源。助手会自行获取可访问且与参考图匹配的素材；没有可用来源时，继续按截图重建。
+**Paper Figure to FigCraft** 是基于 [`sidiangongyuan/paper-figure-to-figma`](https://github.com/sidiangongyuan/paper-figure-to-figma) fork 并深度适配开源 Rust 设计软件 [**FigCraft**](https://github.com/storytold/figcraft) 与 **macOS** 的 Agent Skill。它可将 NanoBanana 等生图模型生成的概念图或论文截图重建为**本地离线、完全可编辑的 `.figcraft` 文件**，无需 Figma 账号、无需云端 OAuth、不受 MCP 50,000 字符载荷上限限制，并可直接导出用于 LaTeX 投稿的矢量 PDF / SVG 以及 `.fig` 文件（同时保留原版 Figma MCP 与 Windows PowerPoint 路径）。
 
 ## 最近更新
 
-**0.2.5（V2.5）· 2026 年 11 月 5 日** — [完整更新日志](CHANGELOG.md)
+**0.3.0-figcraft.1 · 2026 年 12 月 22 日** — [完整更新日志](CHANGELOG.md)
 
-- **新增 PowerPoint 输出**：文字框、主要形状和曲线原生可编辑，复杂插画作为独立 SVG 对象保留。
-- **自动检查实际 PPT**：在 Windows＋本机 PowerPoint 中完成保存、重新打开、渲染和文字编辑后的尺寸检查。
-- **两个 PPTX 案例可下载**：Aurora 与 P-GenRM，附干净成图和实际选中对象截图。[查看 PowerPoint 案例](#powerpoint)
-- **一个 Skill，两种输出**：指定 Figma 或 PPT 即可，未指定时仍默认 Figma。
+- **新增原生 FigCraft 渲染与导入引擎（`tools/figcraft_import.py`）**：通过 `figcraft-cli run` 一次性原子构建 `.figcraft` 文档，完整还原画板分区、矩形圆角、线性渐变（含色标透明度）、虚线描边、原生可编辑文字（默认 Times New Roman）、受控 RGB 图像层（`image.place`）以及内联 SVG 矢量子树（`file.import` + `node.reparent`）。
+- **深度适配 macOS**：自动探测 `/Applications/FigCraft.app/Contents/MacOS/figcraft-cli`，兼容 macOS 系统自带 Python 3.9+，支持 `--check-env` 环境体检、`--strict-fonts` 字体检查、`--render` 导出 2x 高清 PNG 预览、`--export-pdf` / `--export-svg` / `--export-fig`，以及 `--open`（直接用 `FigCraft.app` 打开）。
+- **安全增量更新与位图审计**：`--in existing.figcraft --in-place` 支持全量或 `--panel` / `--node-range` 局部更新；先写入临时文件并完成位图边界审计，通过后再原子替换，保留无关图层且失败零损坏。
+- **多助手一键安装**：`python3 tools/install_skill.py --target codex|claude|agents|gemini`（或 `--dest` 自定义路径）。
+- **支持 FigCraft MCP 实时协作（`prompts/06-figcraft.md`）**：默认走零配置本地 CLI，也支持连接 `figcraft-cli mcp` 在打开的 FigCraft 窗口中实时编辑。
 
 已有安装可在仓库目录运行：
 
 ```bash
 git pull --ff-only
-python tools/install_skill.py --update
+python3 tools/install_skill.py --update
 ```
 
 旧安装会自动备份。通过 ZIP 安装的用户，可下载新版仓库后运行同一安装命令，并加上 `--update`。
@@ -67,49 +60,50 @@ python tools/install_skill.py --update
 
 ## 🚀 快速开始
 
-**准备**
+**准备（macOS）**
 
-- 支持看图、加载本地 Skill、执行脚本和调用外部工具的 AI 助手（已在 Codex 上验证）。
-- **Figma 输出**：助手已连接 Figma，并对目标 Design 文件有编辑权限。
-- **PPT 输出**：Windows、本机已安装 PowerPoint，助手的 Python 环境中有 `pywin32`。生成 PPT 无需连接 Figma。
-- Python 3.10+。图片处理、描摹和 PDF 提取按任务使用可选依赖。
+- 本机安装 [FigCraft](https://github.com/storytold/figcraft)（macOS 可执行 `brew install --cask figcraft`）。`figcraft_import.py` 会自动查找 `/Applications/FigCraft.app/Contents/MacOS/figcraft-cli`，无需手改 `PATH`。
+- 支持看图、加载本地 Skill 并运行脚本的 AI 助手（Codex、Claude Code、Antigravity / T3 Code 等）。
+- Python 3.9+（兼容 macOS 系统自带 `python3`）。图片裁剪、描摹和 PDF 提取按需使用可选依赖（Pillow / VTracer / PyMuPDF）。
+- *（可选）* 如需输出到云端 Figma 或 Windows PowerPoint，仍保留原版路线。
 
-**1. 安装 Skill**
+**1. 安装 FigCraft 与 Skill**
 
 ```bash
-git clone https://github.com/sidiangongyuan/paper-figure-to-figma.git
-cd paper-figure-to-figma
-python tools/install_skill.py
+brew install --cask figcraft
+git clone https://github.com/buptweixin/paper-figure-to-figcraft.git
+cd paper-figure-to-figcraft
+python3 tools/figcraft_import.py --check-env
+python3 tools/install_skill.py            # 默认安装到 Codex (~/.codex/skills/paper-figure-to-figcraft)
+# 其他助手预设目录：
+# python3 tools/install_skill.py --target claude
+# python3 tools/install_skill.py --target agents
+# python3 tools/install_skill.py --target gemini
 ```
 
-默认安装到 `$CODEX_HOME/skills/paper-figure-to-figma`（未设置时为 `~/.codex/skills/paper-figure-to-figma`）。用 `--update` 更新已有安装；其他助手可用 `--dest <技能目录>/paper-figure-to-figma` 指定位置。不想安装时，在助手中打开仓库并让它读取 `.agents/skills/paper-figure-to-figma/SKILL.md` 即可。
+用 `--update` 更新已有安装；也可用 `--dest <技能目录>/paper-figure-to-figcraft` 指定位置。不想安装时，在助手中打开仓库并让它读取 `.agents/skills/paper-figure-to-figcraft/SKILL.md` 即可。
 
-**2. 选择输出方式**
+**2. 用 FigCraft 重建一张科研图**
 
-使用 Figma 时，在助手中启用连接并授权。使用 PPT 时，准备 Windows 和本机 PowerPoint，并安装 Python 连接组件：`python -m pip install pywin32`。
-
-**3. 重建一张图**
-
-上传完整参考图，发送：
+上传完整参考图（例如 NanoBanana 生图结果或论文截图），发送：
 
 ```text
-使用 $paper-figure-to-figma，将附图重建到以下 Figma 画布，
-检查整图与局部细节，修正后给我可编辑画板链接。
-Figma：<你的 Design 文件链接>
+使用 $paper-figure-to-figcraft，将附图重建为可编辑的 FigCraft (.figcraft) 文件，
+用 FigCraft 实际渲染的 2x 预览核对整图与局部细节，
+修正后交付 .figcraft 文件、预览图以及可用于 LaTeX 的矢量 PDF。
 来源（可选）：<论文链接、PDF 或原始素材位置>
 ```
 
-生成 PowerPoint 时，上传图片并发送：
+也可以直接用内置案例测试完整流水线：
 
-```text
-使用 $paper-figure-to-figma，将附图重建为可编辑 PPTX。
-文字和主要图形使用原生对象，检查 PowerPoint 实际渲染，
-修正后交付 PPTX 和预览。
+```bash
+python3 tools/figcraft_import.py examples/planwam/planwam.scene.json \
+  local-outputs/planwam.figcraft \
+  --render local-outputs/planwam.png --scale 2 \
+  --export-pdf local-outputs/planwam.pdf --strict-fonts --open
 ```
 
-需要指定字体、配色或局部修改时，可用 [Prompt 生成页面](https://sidiangongyuan.github.io/paper-figure-to-figma/) 组织指令。
-
-完整安装与连接说明：[docs/CODEX_QUICKSTART.md](docs/CODEX_QUICKSTART.md)
+完整安装、macOS 与 FigCraft MCP 指南：[docs/CODEX_QUICKSTART.md](docs/CODEX_QUICKSTART.md) · [prompts/06-figcraft.md](prompts/06-figcraft.md)
 
 ## 🔄 工作原理
 
@@ -337,6 +331,8 @@ Skill 会先在本地准备绘图文件和 SVG，并说明缺少哪一步（未�
 
 工作流参考了 [Image To Slice](https://github.com/50kg/image-to-slice) 和 [Linux.do 讨论：AI 与设计工作流参考](https://linux.do/t/topic/2314994/53)。局部描摹流程参考了 [ScanSci SVG](https://github.com/Rimagination/scansci-svg)，图标来源与许可见 [素材目录](assets/icons/catalog.json)。
 
-## 📄 许可
+## 📄 许可与合规声明
 
-代码采用 [MIT 许可](LICENSE)。参考图片、论文内容及据此重建的示例图保留原有权利，来源见各案例说明。内置图标按 [素材目录](assets/icons/catalog.json) 中的来源与许可分发。
+代码采用 [MIT 许可](LICENSE)，完整保留上游项目 [`sidiangongyuan/paper-figure-to-figma`](https://github.com/sidiangongyuan/paper-figure-to-figma) 的版权与署名声明。参考图片、论文内容及据此重建的示例图保留原作者原有权利，来源见各案例说明；内置图标按 [素材目录](assets/icons/catalog.json) 及各自目录中的 `LICENSE` 文件分发。
+
+本仓库**不包含也不再分发** FigCraft 源码或二进制文件，用户需从 [FigCraft 官方发布页](https://github.com/storytold/figcraft)（MIT OR Apache-2.0）自行安装。本项目为独立社区适配 Fork，与 FigCraft / ArtCraft (Storytold)、Figma, Inc.、Apple Inc.、Microsoft Corporation 或 Google LLC 无任何隶属、赞助或官方背书关系；文中提及的所有商标均归各自权利人所有。

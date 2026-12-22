@@ -1,74 +1,76 @@
-# Installation and Usage
+# Installation and Usage (FigCraft + macOS)
 
 ## Requirements
 
-- An AI assistant that supports image input, local skills, script execution and external tool calls. The Codex + connected Figma tools path is verified; other assistants need equivalent capabilities.
-- For Figma output: a connected Figma account with edit access to the target Design file.
-- For PowerPoint output: Windows with desktop PowerPoint and Python with `pywin32`. A Figma connection is not required.
-- Python 3.10+ for the bundled helper scripts. Pillow is used for image preparation, Pillow + VTracer for local tracing, and Pillow + PyMuPDF for PDF image extraction. These dependencies are optional and selected for the task; the assistant can check what is available.
+- **macOS (Apple Silicon or Intel)**, Linux, or Windows with an AI assistant that supports image input, local skills, and script execution (Codex, Claude Code, Antigravity / T3 Code, etc.).
+- **FigCraft output (default, offline):** [FigCraft](https://github.com/storytold/figcraft) installed locally. On macOS:
+  ```bash
+  brew install --cask figcraft
+  ```
+  `tools/figcraft_import.py` automatically discovers `/Applications/FigCraft.app/Contents/MacOS/figcraft-cli` (no manual `PATH` edit required). No account, API key, or cloud upload is needed.
+- **Python 3.9+** (works with macOS's built-in `/usr/bin/python3` as well as Python 3.10+). Pillow is optional for image cropping (`prepare_scene.py`), Pillow + VTracer for local tracing (`trace_icon.py`), and Pillow + PyMuPDF for PDF bitmap extraction (`extract_pdf_assets.py`).
+- **Optional legacy destinations:**
+  - **Figma cloud:** a connected Figma MCP integration with edit access to the target Design file.
+  - **PowerPoint:** Windows with desktop PowerPoint and `pywin32`.
 
-## Install
-
-Clone or [download](https://github.com/sidiangongyuan/paper-figure-to-figma/archive/refs/heads/main.zip) the repository, then run from its root (or ask the assistant to run it):
+## Verify macOS & FigCraft environment
 
 ```bash
-python tools/install_skill.py
+python3 tools/figcraft_import.py --check-env
 ```
 
-The skill installs to `$CODEX_HOME/skills/paper-figure-to-figma`, or `~/.codex/skills/paper-figure-to-figma` when `CODEX_HOME` is not set. The installed copy is self-contained and works from any project.
+On macOS, this confirms `figcraft-cli` discovery inside `FigCraft.app`, `Times New Roman` and `Comic Sans MS` availability, and optional Python packages.
+
+## Install the skill
+
+Clone the repository and run the installer:
+
+```bash
+git clone https://github.com/buptweixin/paper-figure-to-figcraft.git
+cd paper-figure-to-figcraft
+python3 tools/install_skill.py
+```
+
+By default this installs to `$CODEX_HOME/skills/paper-figure-to-figcraft` (`~/.codex/skills/paper-figure-to-figcraft`).
 
 | Option | Purpose |
 | --- | --- |
-| `--update` | Replace an existing installation. The old copy is backed up to a `skill-backups` folder next to the skills directory. |
-| `--dest <skills-dir>/paper-figure-to-figma` | Install into another assistant's skill directory. |
-| `--package <file.zip>` | Build a portable ZIP instead of installing. |
+| `--target codex\|claude\|agents\|gemini` | Install to a preset assistant skills directory (`~/.codex/skills`, `~/.claude/skills`, `~/.agents/skills`, `~/.gemini/config/skills`). |
+| `--dest <skills-dir>/paper-figure-to-figcraft` | Install into a custom assistant skill directory. |
+| `--update` | Back up the existing installation to `skill-backups/` and replace it cleanly. |
+| `--package <file.zip>` | Build a portable, self-contained skill ZIP instead of installing. |
 
-Without installing, you can open the repository in the assistant and ask it to read `.agents/skills/paper-figure-to-figma/SKILL.md`.
+Without installing, open the repository in your assistant and ask it to read `.agents/skills/paper-figure-to-figcraft/SKILL.md`.
 
-The skill becomes available on the next turn. If the assistant caches its skill list, start a new conversation.
+## Optional: Connect FigCraft MCP (live open window on macOS)
 
-## PowerPoint
+Local CLI execution (`tools/figcraft_import.py`) works out of the box without configuring MCP. If you also want your assistant to inspect and edit layers live inside an open `FigCraft.app` window:
 
-Install the Python bridge in the environment used by your assistant:
-
-```bash
-python -m pip install pywin32
-```
-
-Attach the complete reference image and send:
-
-```text
-Use $paper-figure-to-figma to reconstruct this image as an editable PPTX.
-Use native text boxes and shapes, compare the actual PowerPoint preview
-with the whole reference and enlarged details, and deliver the PPTX and preview.
-```
-
-The assistant creates a new presentation, verifies save/reopen and text editing, inspects the rendered result and corrects differences. Text, regular shapes and connections use native objects. Complex illustrations remain independent SVG objects that can be moved, resized and replaced. Converting their internal paths to PowerPoint shapes is not guaranteed to preserve appearance.
-
-The current renderer is verified on Windows with installed desktop PowerPoint. The same skill continues to use Figma by default when no other output is requested. [Aurora PPTX](../examples/aurora/Aurora.pptx) · [P-GenRM PPTX](../examples/pgenrm/P-GenRM.pptx) · [PowerPoint workflow](../prompts/05-powerpoint.md)
-
-## Connect Figma
-
-Enable the Figma tool connection in the assistant and complete account authorization. The connection must be able to read, create and modify layers and export. Provide a Design file link you can edit; the skill discovers and calls the Figma tools itself.
-
-If the connection is missing or lacks permission, the assistant names the specific problem and can prepare the local scene file first, then continue writing to the canvas once access is restored.
+1. In **FigCraft ▸ Preferences ▸ Integrations ▸ AI agents**, enable AI agent access.
+2. Add the FigCraft MCP server to your assistant (e.g. Claude Code / Codex / T3 Code):
+   ```bash
+   /Applications/FigCraft.app/Contents/MacOS/figcraft-cli mcp \
+     --automation-read-root /path/to/your/workspace \
+     --automation-write-root /path/to/your/workspace
+   ```
+   (Add `--headless` if you want MCP without launching a GUI window.)
 
 ## Use
 
-Attach the complete reference image and send:
+Attach a complete research figure screenshot (e.g. generated by NanoBanana or captured from a paper) and send:
 
 ```text
-Use $paper-figure-to-figma to reconstruct this image in the linked Figma canvas.
-Keep text and main structures editable, review the whole figure and details,
-then share the editable Figma frame link.
-Figma: <your Design file link>
-Source (optional): <paper link, PDF or original asset location>
+Use $paper-figure-to-figcraft to reconstruct this image as an editable FigCraft (.figcraft) file.
+Keep all text, boxes, arrows, gradients, and icons natively editable,
+review the actual FigCraft 2x preview at whole-figure and detail scales,
+then deliver the .figcraft file, preview PNG, and vector PDF for LaTeX.
+Source (optional): <paper link, PDF, or original asset location>
 ```
 
-For fonts, colors, figure width or specific changes, compose the request with the [Prompt Builder](https://sidiangongyuan.github.io/paper-figure-to-figma/).
+To open the generated file immediately in macOS `FigCraft.app`:
 
-The default delivery is the Figma artwork. Ask for SVG, PNG or PDF explicitly when files are needed. Common icons are available offline; complex local tracing optionally needs Pillow and VTracer in the task environment.
+```bash
+open -a FigCraft local-outputs/<project-id>/figure.figcraft
+```
 
-With a supplied source, the assistant retrieves accessible matching originals, verifies the figure/version and reconstructs the relevant objects. Without a usable source, it rebuilds the screenshot's visible shapes, colors and compound artwork. Source information is optional; title-only discovery normally has a short time budget. Both routes review the whole figure and enlarged details. See [source routing](../prompts/04-source-routing.md) and the [V2 comparisons](../examples/agentthink-v2/README.md).
-
-To revise later, send the same Figma link with your changes and name the elements that must stay unchanged.
+To revise later, send the same `.figcraft` path (or `figcraft-target.json`) with your requested changes and specify any protected elements that must remain unchanged.

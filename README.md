@@ -1,21 +1,15 @@
 <div align="center">
 
-<a href="https://github.com/sidiangongyuan/paper-figure-to-figma">
-  <img src="assets/wordmark.svg" alt="Paper Figure to Figma" width="420">
-</a>
+<h1>Paper Figure to FigCraft</h1>
 
-### Rebuild research figures with high fidelity. Keep every step editable.
+### Rebuild CS research figures (NanoBanana / screenshots / papers) as native, offline-editable FigCraft artwork on macOS.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-236d4c?style=flat-square)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.2.5-236d4c?style=flat-square)](CHANGELOG.md)
-[![GitHub stars](https://img.shields.io/github/stars/sidiangongyuan/paper-figure-to-figma?style=flat-square&logo=github&color=236d4c)](https://github.com/sidiangongyuan/paper-figure-to-figma/stargazers)
-[![Agent Skill](https://img.shields.io/badge/Agent%20Skill-Codex-1f2328?style=flat-square)](.agents/skills/paper-figure-to-figma/SKILL.md)
-[![Figma](https://img.shields.io/badge/Figma-native%20layers-F24E1E?style=flat-square&logo=figma&logoColor=white)](https://www.figma.com/)
-[![PowerPoint](assets/powerpoint-badge.svg)](#powerpoint)
-[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white)](docs/DEVELOPMENT.md)
-
-[![Prompt Builder](https://img.shields.io/badge/Prompt%20Builder-Open-236d4c?style=for-the-badge)](https://sidiangongyuan.github.io/paper-figure-to-figma/)
-[![Offline Demo](https://img.shields.io/badge/Offline%20Demo-Try%20it-236d4c?style=for-the-badge)](#-demo)
+[![Version](https://img.shields.io/badge/version-0.3.0--figcraft.1-236d4c?style=flat-square)](CHANGELOG.md)
+[![Agent Skill](https://img.shields.io/badge/Agent%20Skill-FigCraft-1f2328?style=flat-square)](.agents/skills/paper-figure-to-figcraft/SKILL.md)
+[![FigCraft](https://img.shields.io/badge/FigCraft-native%20Rust%20%C2%B7%20offline-0EA5C6?style=flat-square)](https://github.com/storytold/figcraft)
+[![macOS](https://img.shields.io/badge/macOS-Apple%20Silicon%20%26%20Intel-111111?style=flat-square)](docs/CODEX_QUICKSTART.md)
+[![Python](https://img.shields.io/badge/Python-3.9%2B-3776AB?style=flat-square&logo=python&logoColor=white)](docs/DEVELOPMENT.md)
 
 **English** · [简体中文](README.zh-CN.md)
 
@@ -31,24 +25,25 @@
 
 <br>
 
-**Paper Figure to Figma** is an agent skill that rebuilds research figures as editable **Figma artwork or PowerPoint files**. Give your assistant a reference image and choose the output. It reconstructs text, shapes and connections, reviews the actual result at whole-figure and detail scales, and corrects differences before delivery.
+**Paper Figure to FigCraft** is a macOS- and [FigCraft](https://github.com/storytold/figcraft)-adapted fork of [`sidiangongyuan/paper-figure-to-figma`](https://github.com/sidiangongyuan/paper-figure-to-figma). It is an agent skill that rebuilds AI-generated or paper research figures (such as NanoBanana drafts or paper screenshots) into **native, offline-editable `.figcraft` files** — with zero cloud account, zero Figma OAuth, and zero 50k-character MCP payload limits. Legacy Figma MCP and Windows PowerPoint routes remain available on request.
 
-Provide a screenshot, or add a paper link, PDF or original asset source. The assistant retrieves accessible matching originals when available and continues from the screenshot when no usable source exists.
+Provide a screenshot, or add a paper link, PDF or original asset source. The assistant retrieves accessible matching originals when available, builds the `.figcraft` file atomically via `figcraft-cli`, inspects the real FigCraft 2x PNG preview at whole-figure and detail scales, and corrects differences before delivering `.figcraft` (plus optional vector PDF/SVG/`.fig` exports).
 
 ## Recent updates
 
-**0.2.5 (V2.5) · November 5, 2026** — [Full changelog](CHANGELOG.md)
+**0.3.0-figcraft.1 · December 22, 2026** — [Full changelog](CHANGELOG.md)
 
-- **Native PowerPoint output:** editable text boxes, shapes and paths; complex illustrations remain independent SVG objects.
-- **Verified in PowerPoint:** save, reopen, render and check text-edit geometry automatically on Windows with installed PowerPoint.
-- **Two downloadable PPTX examples:** Aurora and P-GenRM, with clean previews and real object-selection screenshots. [Explore PowerPoint](#powerpoint)
-- **One skill, two destinations:** request Figma or PPT explicitly. Figma remains the default.
+- **Native FigCraft backend (`tools/figcraft_import.py`):** builds `.figcraft` files directly through `figcraft-cli run` in one atomic undo step — native frames, panels, rectangles, solid/linear gradients with stop opacities, dashed strokes, native editable text (`Times New Roman` / `Comic Sans MS`), approved RGB images (`image.place`), and editable inline SVG vector layers (`file.import` + `node.reparent`).
+- **macOS first-class support:** auto-discovers `/Applications/FigCraft.app/Contents/MacOS/figcraft-cli`, works on macOS system Python 3.9+, supports `--check-env`, `--strict-fonts`, `--render` (2x PNG), `--export-pdf` (LaTeX-ready vector PDF), `--export-svg`, `--export-fig`, and `--open` (`open -a FigCraft`).
+- **Atomic in-place revisions & strict raster audit:** `--in existing.figcraft --in-place` supports full or `--panel`/`--node-range` partial updates while preserving unrelated layers and staging writes until the post-build raster audit passes.
+- **Multi-assistant installer:** `python3 tools/install_skill.py --target codex|claude|agents|gemini` (or `--dest`).
+- **Optional live FigCraft MCP (`prompts/06-figcraft.md`):** works headless via CLI by default, or live inside an open FigCraft window over MCP.
 
 To upgrade an existing installation, run from your repository folder:
 
 ```bash
 git pull --ff-only
-python tools/install_skill.py --update
+python3 tools/install_skill.py --update
 ```
 
 The previous installation is backed up automatically. ZIP users can download the updated repository and run the same installer with `--update`.
@@ -67,49 +62,50 @@ The previous installation is backed up automatically. ZIP users can download the
 
 ## 🚀 Quick Start
 
-**Requirements**
+**Requirements (macOS)**
 
-- An AI assistant that can view images, load local skills, run scripts and call external tools (verified with Codex).
-- **Figma output:** a Figma connection with edit access to the target Design file.
-- **PPT output:** Windows, installed desktop PowerPoint and `pywin32` in the assistant’s Python environment. No Figma connection is needed for PPT.
-- Python 3.10+. Image preparation, tracing and PDF extraction use optional task-specific dependencies.
+- [FigCraft](https://github.com/storytold/figcraft) installed locally (`brew install --cask figcraft` on macOS). `figcraft_import.py` automatically finds `/Applications/FigCraft.app/Contents/MacOS/figcraft-cli`.
+- An AI assistant that can view images, load local skills, and run Python scripts (Codex, Claude Code, Antigravity / T3 Code, etc.).
+- Python 3.9+ (macOS system `python3` works out of the box). Pillow, VTracer, and PyMuPDF are optional task-specific dependencies.
+- *(Optional)* Figma cloud MCP connection (if explicitly targeting Figma) or Windows + PowerPoint + `pywin32` (if explicitly targeting `.pptx`).
 
-**1. Install the skill**
+**1. Install FigCraft and the skill**
 
 ```bash
-git clone https://github.com/sidiangongyuan/paper-figure-to-figma.git
-cd paper-figure-to-figma
-python tools/install_skill.py
+brew install --cask figcraft
+git clone https://github.com/buptweixin/paper-figure-to-figcraft.git
+cd paper-figure-to-figcraft
+python3 tools/figcraft_import.py --check-env
+python3 tools/install_skill.py            # Codex (~/.codex/skills/paper-figure-to-figcraft)
+# Or for Claude Code / Agents / Gemini:
+# python3 tools/install_skill.py --target claude
+# python3 tools/install_skill.py --target agents
+# python3 tools/install_skill.py --target gemini
 ```
 
-This installs to `$CODEX_HOME/skills/paper-figure-to-figma` (default `~/.codex/skills/paper-figure-to-figma`). Use `--update` to upgrade an existing install, or `--dest <skills-dir>/paper-figure-to-figma` for another assistant. To skip installation, open the repository in your assistant and ask it to read `.agents/skills/paper-figure-to-figma/SKILL.md`.
+Use `--update` to upgrade an existing install, or `--dest <skills-dir>/paper-figure-to-figcraft` for another assistant. To skip installation, open the repository in your assistant and ask it to read `.agents/skills/paper-figure-to-figcraft/SKILL.md`.
 
-**2. Choose the output**
+**2. Rebuild a figure in FigCraft**
 
-For Figma, enable its tool connection and authorize your account. For PPT, use Windows with PowerPoint and install its Python bridge: `python -m pip install pywin32`.
-
-**3. Rebuild a figure**
-
-Attach the complete reference image and send:
+Attach the complete reference image (e.g., a NanoBanana draft or paper screenshot) and send:
 
 ```text
-Use $paper-figure-to-figma to reconstruct this image in the linked Figma canvas,
-review the whole figure and details, then share the editable frame link.
-Figma: <your Design file link>
+Use $paper-figure-to-figcraft to reconstruct this image as an editable FigCraft (.figcraft) file,
+review the actual FigCraft 2x preview at whole-figure and detail scales,
+then deliver the .figcraft file, preview PNG, and vector PDF for LaTeX.
 Source (optional): <paper link, PDF or original asset location>
 ```
 
-For PowerPoint, attach the image and send:
+You can also test the CLI pipeline directly on an included example:
 
-```text
-Use $paper-figure-to-figma to reconstruct this image as an editable PPTX.
-Use native text boxes and shapes, review the actual PowerPoint rendering,
-and deliver the PPTX with a preview.
+```bash
+python3 tools/figcraft_import.py examples/planwam/planwam.scene.json \
+  local-outputs/planwam.figcraft \
+  --render local-outputs/planwam.png --scale 2 \
+  --export-pdf local-outputs/planwam.pdf --strict-fonts --open
 ```
 
-Need specific fonts, colors or edits? Compose the request with the [Prompt Builder](https://sidiangongyuan.github.io/paper-figure-to-figma/).
-
-Full installation and connection guide: [docs/CODEX_QUICKSTART.md](docs/CODEX_QUICKSTART.md)
+Full installation, macOS, and FigCraft MCP guide: [docs/CODEX_QUICKSTART.md](docs/CODEX_QUICKSTART.md) · [prompts/06-figcraft.md](prompts/06-figcraft.md)
 
 ## 🔄 How it works
 
@@ -337,6 +333,8 @@ Issues, ideas and new examples are welcome.
 
 The workflow draws on [Image To Slice](https://github.com/50kg/image-to-slice) and the [Linux.do discussion on AI and design workflows](https://linux.do/t/topic/2314994/53). Local-tracing guidance also draws on [ScanSci SVG](https://github.com/Rimagination/scansci-svg); icon sources and licenses are recorded in the [asset catalog](assets/icons/catalog.json).
 
-## 📄 License
+## 📄 License & Compliance
 
-Code is released under the [MIT License](LICENSE). Reference figures, paper content and figure-derived example assets retain their original rights; see the source attribution in each example. Bundled icons retain the source licenses recorded in the [asset catalog](assets/icons/catalog.json).
+Code is released under the [MIT License](LICENSE), retaining full upstream copyright and attribution to [`sidiangongyuan/paper-figure-to-figma`](https://github.com/sidiangongyuan/paper-figure-to-figma). Reference figures, paper content and figure-derived example assets retain their original authors' rights; see the source attribution in each example. Bundled icons retain the source licenses recorded in the [asset catalog](assets/icons/catalog.json) and each provider's `LICENSE` file.
+
+This repository does **not** redistribute FigCraft source code or binaries; users install [FigCraft](https://github.com/storytold/figcraft) (MIT OR Apache-2.0) separately from its official releases. This is an independent community fork and is not affiliated with, sponsored by, or endorsed by FigCraft / ArtCraft (Storytold), Figma, Inc., Apple Inc., Microsoft Corporation, or Google LLC. All trademarks belong to their respective owners.

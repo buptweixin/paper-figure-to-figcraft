@@ -8,7 +8,13 @@ ASSETS = ROOT / 'assets'
 
 
 def font(size):
-    for family in ('DejaVuSans.ttf', 'Arial.ttf', 'C:/Windows/Fonts/arial.ttf'):
+    for family in (
+        'DejaVuSans.ttf',
+        '/System/Library/Fonts/Supplemental/Arial.ttf',
+        '/System/Library/Fonts/Helvetica.ttc',
+        'Arial.ttf',
+        'C:/Windows/Fonts/arial.ttf',
+    ):
         try:
             return ImageFont.truetype(family, size)
         except OSError:

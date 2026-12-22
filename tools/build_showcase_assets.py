@@ -6,6 +6,8 @@ ROOT=Path(__file__).resolve().parents[1]
 
 def font(size,bold=False):
     candidates=['DejaVuSans-Bold.ttf' if bold else 'DejaVuSans.ttf',
+                '/System/Library/Fonts/Supplemental/Arial Bold.ttf' if bold else '/System/Library/Fonts/Supplemental/Arial.ttf',
+                '/System/Library/Fonts/Helvetica.ttc',
                 'C:/Windows/Fonts/arialbd.ttf' if bold else 'C:/Windows/Fonts/arial.ttf']
     for path in candidates:
         try:return ImageFont.truetype(path,size)

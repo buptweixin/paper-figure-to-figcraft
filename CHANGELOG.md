@@ -2,6 +2,20 @@
 
 [English update summary](README.md#recent-updates) · [中文更新摘要与升级方法](README.zh-CN.md#最近更新)
 
+## 0.3.0-figcraft.1 — 2026-12-22
+
+### FigCraft & macOS adaptation (fork of `sidiangongyuan/paper-figure-to-figma`)
+
+- **Native FigCraft backend (`tools/figcraft_import.py`):** translates validated version-1 scenes directly into atomic `figcraft-cli run` command scripts producing native editable `.figcraft` documents (frames, panels, rectangles, solid & linear gradient fills with stop opacities, strokes, dash patterns, corner radii, native text layers, approved RGB `image.place` layers, and editable inline SVG vector trees via `file.import` + `node.reparent`).
+- **macOS first-class support:**
+  - Automatically discovers `/Applications/FigCraft.app/Contents/MacOS/figcraft-cli` (plus `~/Applications`, Homebrew, Cargo, `PATH`, and `FIGCRAFT_CLI`).
+  - Works out of the box on macOS system Python 3.9+ as well as Python 3.10+ (fixed `Path.write_text(..., newline=...)` compatibility in `install_skill.py` and added macOS system font fallbacks in showcase builders).
+  - Supports `--open` (`open -a FigCraft`), `--strict-fonts` (verifying macOS `Times New Roman` and `Comic Sans MS`), `--render` (2x PNG previews), `--export-pdf` (LaTeX-ready vector PDF), `--export-svg`, and `--export-fig`.
+  - Added `--check-env` environment diagnostics and `--target codex|claude|agents|gemini` installer presets.
+- **Safe atomic updates & raster audit:** `--in <existing.figcraft> --in-place` stages to a temporary file, runs `figcraft-cli info` and a full subtree raster-boundary audit, and only promotes the updated file on success. Supports full reimports and `--panel` / `--node-range` partial updates while keeping unrelated layers untouched.
+- **Live FigCraft MCP workflow (`prompts/06-figcraft.md`):** supports both zero-config offline `figcraft-cli` builds and optional live FigCraft MCP editing (`--emit-script-only --script-out` for MCP `batch`, plus in-place MCP inspection/edits).
+- **Backward compatibility:** preserves upstream Figma MCP (`bundle_figma.py`, `figma_import.js`) and Windows PowerPoint (`ppt_native.py`) tools and tests.
+
 ## 0.2.5 — 2026-11-05
 
 ### PowerPoint
